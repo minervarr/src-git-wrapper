@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ESSENCE of src\_GitWrapper}\author{Doc\_Minervarr refactor}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What this repository is}
+\code{git\_wrapper} is a complete C++17 program, not a library: a front-end for \code{git commit} and \code{git push} that (1) forces one commit identity (\code{src/config.h}), strips Co-Authored-By trailers, (2) pushes submodules before their parent, (3) chooses the ssh key or https token per remote (\code{keys} command and the credential helper). The command line \emph{is} the product: there is no separable library behind it, so this repository keeps the whole program. It is not a developer tool of some other project: the author uses it for every commit.
+
+\section*{What is inside (all essential)}
+\begin{itemize}[nosep]
+\item \code{CMakeLists.txt}, \code{manifest.json} (single source of the version), \code{src/version.h.in}, \code{LICENSE} (AGPL-3.0), \code{.editorconfig}.
+\item Logic shared by every platform: \code{main.cc} (dispatch), \code{commands} (commit/push/save), \code{sanitize} (message cleaning), \code{repo} (repository and submodule discovery), \code{forge}, \code{credstore}, \code{secrets}, \code{resolve}, \code{credhelper}, \code{ssh\_identity}, \code{keyscmd} (credential selection), \code{util}.
+\item The operating-system layer of the program itself: \code{src/process.h} (interface) with \code{src/platform/linux/process\_posix.cc} and \code{src/platform/windows/process\_win.cc}. It is part of the essence because the program cannot run without it, it is small, and CMake picks the file by platform. It is not a separate platform repository: nothing there is an application interface.
+\end{itemize}
+
+\section*{What is deliberately outside, and where it went}
+\begin{itemize}[nosep]
+\item Build/run scripts (\code{build.sh}, \code{Build.bat}, the Python builder in \code{scripts/}), the Arch \code{PKGBUILD} and the builder's pytest suite: \code{test\_GitWrapper} (\code{scripts/}, \code{packaging/arch/}, \code{builder\_tests/}).
+\item Unit tests (\code{forge\_test.cc}): \code{test\_GitWrapper/tests}.
+\item Manual, usage, roadmap, agent rules: \code{doc\_GitWrapper}.
+\end{itemize}
+\code{manifest.json} still has a \code{build} key; it now points to the scripts in \code{test\_GitWrapper} (nothing in the program reads it).
+
+\section*{Platforms}
+Linux and Windows are supported by the same tree (the two \code{process\_*.cc} files). There is no \code{src\_linux\_GitWrapper}: a command-line program is for the author and developers, not a polished public application, so no platform repository is created. The installed Arch package is built from this repository by \code{test\_GitWrapper/packaging/arch/PKGBUILD}.
+
+\section*{Libraries bundled}
+None. Only the C++17 standard library and the OS APIs; at run time it calls the \code{git} and \code{ssh} executables.
+
+\section*{How to embed or build}
+Standalone: \code{cmake -S src\_GitWrapper -B build -G Ninja \&\& cmake --build build} produces \code{build/git\_wrapper}. Optional \code{-DGIT\_WRAPPER\_ARCH\_LEVEL=v2|v3|v4|native|<march>}. To reuse it inside another project, \code{add\_subdirectory} the repository: it defines one executable target, \code{git\_wrapper}; there is no library target.
+
+\section*{Decisions and proposals}
+\begin{itemize}[nosep]
+\item Decision: keep the whole CLI in \code{src\_}, because emptying it would leave nothing to embed or install (the program is the product).
+\item Proposal (author decides): the identity \code{nava <nava@noreply.com>} is hard-coded in \code{src/config.h}. It is a personal setting; it could be read from a configuration file (\code{git\_wrapper keys} already keeps one) with the current value as default. Not changed here.
+\item Proposal: split a \code{git\_wrapper\_core} static library (everything except \code{main.cc}) so \code{test\_} links it instead of recompiling \code{util/forge/credstore}. Not done: it would change the build of the tool the author is using.
+\end{itemize}
+\end{document}

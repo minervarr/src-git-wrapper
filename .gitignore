@@ -1,41 +1,18 @@
-# Gradle
-.gradle/
+# Build output
 build/
 **/build/
-
-# Android Studio / IntelliJ
-.idea/
-*.iml
-*.ipr
-*.iws
-local.properties
-
-# NDK / CMake build caches
-**/.cxx/
-**/.externalNativeBuild/
-**/cmake-build-*/
-
-# CMake / Ninja files when configuring outside build/
+cmake-build-*/
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
-compile_commands.json
 CMakeUserPresets.json
 .ninja_deps
 .ninja_log
-
-# clangd index cache
-.cache/
-
-# Compiled native artifacts
-*.so
 *.o
-*.a
-*.d
-
-# MSVC / Windows build output
 *.obj
+*.a
 *.lib
+*.so
 *.dll
 *.exe
 *.pdb
@@ -43,42 +20,23 @@ CMakeUserPresets.json
 *.exp
 .vs/
 
-# APKs and bundles
-*.apk
-*.aab
+# Compiled git_wrapper binary and package tarballs
+/git_wrapper
+/git_wrapper.exe
+/dist/
 
-# Proguard / R8 mapping files
-*.map
-
-# OS files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Editor cruft
+# Editors and OS files
+.idea/
 .vscode/
 *.swp
 *.swo
 *~
-
-# Compiled git_wrapper binary (built via Build.bat / build.sh into build/)
-/git_wrapper.exe
-/git_wrapper
-
-# scripts/build.sh package output tarballs
-/dist/
-
-# Python build tooling (scripts/) — uv dev environment and the built zipapp
-__pycache__/
-*.py[oc]
-*.pyz
-.venv/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-*.egg-info/
-.coverage
-htmlcov/
-
-# Dumb Files
+.DS_Store
+Thumbs.db
+desktop.ini
 screenshot.png
+
+# clangd-ready: compilation database links, cache and workspace config (never versioned)
+compile_commands.json
+.cache/
+.clangd

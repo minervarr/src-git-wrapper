@@ -5,7 +5,7 @@
   "language": "C++17",
   "platforms": ["windows", "linux"],
   "build": {
-    "windows": "scripts/Build.bat",
-    "linux": "scripts/build.sh"
+    "windows": "../test_GitWrapper/scripts/Build.bat",
+    "linux": "../test_GitWrapper/scripts/build.sh"
   }
 }
